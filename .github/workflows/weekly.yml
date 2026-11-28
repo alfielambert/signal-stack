@@ -1,0 +1,34 @@
+name: weekly run
+
+# Runs Signal Stack every Monday morning and saves the report as a download.
+#
+# Only runs in private repos. Reports name real companies, and artifacts on a
+# public repo can be downloaded by anyone. Make a private copy of this repo,
+# add your Lix key as the LIX_API_KEY secret, and edit config.example.json
+# (or set the SIGNAL_STACK_CONFIG variable to your own config path).
+
+on:
+  schedule:
+    - cron: "7 6 * * 1"  # Mondays 06:07 UTC
+  workflow_dispatch:
+
+jobs:
+  run:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run Signal Stack
+        env:
+          LIX_API_KEY: ${{ secrets.LIX_API_KEY }}
+        run: python signal_stack.py --config "${{ vars.SIGNAL_STACK_CONFIG || 'config.example.json' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signal-stack-${{ github.run_number }}
+          path: output/
+          retention-days: 30

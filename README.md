@@ -80,6 +80,18 @@ The output goes to `output/` (the demo writes to `output/demo/` instead):
 
 Enrichment saves after every ad. If a run stops, run it again and it picks up where it left off.
 
+### Every Monday, automatically
+
+`.github/workflows/weekly.yml` runs Signal Stack every Monday at 06:07 UTC and saves `output/` as a download on the run. You can also start it by hand from the Actions tab.
+
+It only runs in private repos, because the report names real companies and anyone can download artifacts from a public repo. To set it up:
+
+1. Make a private copy of this repo
+2. Add your Lix key as a repository secret called `LIX_API_KEY`
+3. Edit `config.example.json`, or commit your own config and point the `SIGNAL_STACK_CONFIG` repository variable at it
+
+Each run starts fresh. To keep memory between weeks, run it where your OpenLore folder lives.
+
 ## Share it with your team through OpenLore
 
 On its own, each run starts from nothing and lives on one laptop. It can't tell you which companies are new this week, whose score went up, or who on your team is already talking to them.
